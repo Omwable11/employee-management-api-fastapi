@@ -3,7 +3,11 @@ from sqlalchemy.orm import Session
 
 from app.dependencies import get_db
 from app.models.employee import Employee
-from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.schemas.employee import (
+    EmployeeCreate,
+    EmployeeResponse,
+    EmployeeUpdate
+)
 
 router = APIRouter(
     prefix="/employees",
@@ -67,3 +71,73 @@ def get_employee(
         )
 
     return employee
+
+@router.put("/{employee_id}", response_model=EmployeeResponse)
+def update_employee(
+    employee_id: int,
+    employee: EmployeeUpdate,
+    db: Session = Depends(get_db)
+):
+
+    db_employee = (
+        db.query(Employee)
+        .filter(Employee.id == employee_id)
+        .first()
+    )
+
+    if db_employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    existing_email = (
+        db.query(Employee)
+        .filter(
+            Employee.email == employee.email,
+            Employee.id != employee_id
+        )
+        .first()
+    )
+
+    if existing_email:
+        raise HTTPException(
+            status_code=409,
+            detail="Email already exists"
+        )
+
+    db_employee.full_name = employee.full_name
+    db_employee.email = employee.email
+    db_employee.role = employee.role
+    db_employee.is_active = employee.is_active
+
+    db.commit()
+    db.refresh(db_employee)
+
+    return db_employee
+
+@router.delete("/{employee_id}")
+def delete_employee(
+    employee_id: int,
+    db: Session = Depends(get_db)
+):
+
+    employee = (
+        db.query(Employee)
+        .filter(Employee.id == employee_id)
+        .first()
+    )
+
+    if employee is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found"
+        )
+
+    db.delete(employee)
+
+    db.commit()
+
+    return {
+        "message": "Employee deleted successfully"
+    }

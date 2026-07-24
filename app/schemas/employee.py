@@ -16,3 +16,9 @@ class EmployeeResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class EmployeeUpdate(BaseModel):
+    full_name: str
+    email: EmailStr
+    role: str
+    is_active: bool
