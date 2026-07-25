@@ -5,6 +5,9 @@ from app.models.employee import Employee
 from app.schemas.employee import EmployeeCreate, EmployeeUpdate
 from app.core.security import hash_password
 
+from app.core.security import verify_password
+from app.core.auth import create_access_token
+
 
 def create_employee(db: Session, employee: EmployeeCreate):
 
@@ -98,4 +101,39 @@ def delete_employee(db: Session, employee_id: int):
 
     return {
         "message": "Employee deleted successfully"
+    }
+
+def login_employee(
+    db: Session,
+    login_data
+):
+
+    employee = (
+        db.query(Employee)
+        .filter(Employee.email == login_data.email)
+        .first()
+    )
+
+    if employee is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    if not verify_password(
+        login_data.password,
+        employee.password
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    token = create_access_token(
+        {"sub": employee.email}
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
     }

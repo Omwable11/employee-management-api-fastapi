@@ -9,6 +9,7 @@ from app.schemas.employee import (
     EmployeeUpdate
 )
 from app.crud import employee as employee_crud
+from app.schemas.employee import LoginRequest, Token
 
 router = APIRouter(
     prefix="/employees",
@@ -54,4 +55,14 @@ def delete_employee(
     return employee_crud.delete_employee(
         db,
         employee_id
+    )
+
+@router.post("/login", response_model=Token)
+def login(
+    login_data: LoginRequest,
+    db: Session = Depends(get_db)
+):
+    return employee_crud.login_employee(
+        db,
+        login_data
     )
