@@ -107,10 +107,9 @@ def login_employee(
     db: Session,
     login_data
 ):
-
     employee = (
         db.query(Employee)
-        .filter(Employee.email == login_data.email)
+        .filter(Employee.email == login_data.username)
         .first()
     )
 
