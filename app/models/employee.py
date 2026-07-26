@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean
-
 from app.database import Base
+from sqlalchemy import ForeignKey
+from sqlalchemy.orm import relationship
 
 
 class Employee(Base):
@@ -17,3 +18,13 @@ class Employee(Base):
     role = Column(String, nullable=False)
 
     is_active = Column(Boolean, default=True)
+
+    department_id = Column(
+    Integer,
+    ForeignKey("departments.id"),
+    nullable=True
+)
+    department = relationship(
+    "Department",
+    back_populates="employees"
+)
